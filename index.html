@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B4D3F">
+<title>Awn · عون — Connecting families to the help around them</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@400;600;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{
+  --g:#0B4D3F;--g1:#0E6B57;--g2:#00876B;--g3:#E6F3EF;--gold:#C2861A;--gold2:#F6E9CF;
+  --cream:#FBF8F1;--card:#fff;--ink:#14231F;--ink2:#46574F;--muted:#7A8A84;--line:#E7E1D3;--crit:#B3261E;
+  --r:18px;--sh:0 1px 2px rgba(20,35,31,.06),0 8px 28px rgba(20,35,31,.08);
+  --font:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+[dir=rtl]{--font:"Noto Kufi Arabic","Plus Jakarta Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.pattern{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.2'%3E%3Crect x='22' y='22' width='36' height='36'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3Cpath d='M0 0L22 22M80 0L58 22M0 80L22 58M80 80L58 58'/%3E%3C/g%3E%3C/svg%3E")}
+header{position:sticky;top:0;z-index:1000;background-color:rgba(11,77,63,.97);backdrop-filter:blur(10px);color:#fff}
+.nav{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand .ar{font-family:Amiri,serif;font-size:24px;color:#F2D38C;font-weight:700;line-height:1}
+.links{display:flex;gap:4px;margin-inline-start:auto}
+.links a{text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px;font-weight:600;opacity:.85}
+.links a:hover{opacity:1;background:rgba(255,255,255,.08)}
+.links a.on{opacity:1;background:rgba(255,255,255,.14)}
+.lang{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+.burger{display:none;background:none;border:0;color:#fff;font-size:24px;margin-inline-start:auto}
+@media(max-width:860px){
+  .burger{display:block}
+  .links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--g);padding:10px 16px 16px;margin:0}
+  .links.open{display:flex}
+}
+.demo{background:var(--gold2);color:#6B4A0E;font-size:12.5px;text-align:center;padding:6px 12px;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 22px;font-weight:700;font-size:15px;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--gold);color:#fff;box-shadow:0 6px 18px rgba(194,134,26,.35)}
+.btn.p:hover{background:#AD7614}
+.btn.g{background:var(--g2);color:#fff}
+.btn.g:hover{background:var(--g1)}
+.btn.o{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.btn.l{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+h1,h2,h3{letter-spacing:-.025em;line-height:1.15;margin:0}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{letter-spacing:0;line-height:1.5}
+.eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+[dir=rtl] .eyebrow{letter-spacing:0}
+.sec{padding:72px 0}
+.sec h2{font-size:clamp(28px,4vw,40px);margin:8px 0 12px}
+.lead{color:var(--ink2);font-size:17px;max-width:640px}
+.grid{display:grid;gap:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:var(--ink2);user-select:none;cursor:pointer}
+.chip.on{background:var(--g2);border-color:var(--g2);color:#fff}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--g3);color:var(--g1);margin:2px 0}
+.tag.gold{background:var(--gold2);color:#7A5410}
+.tag.gray{background:#EEF0EE;color:var(--ink2)}
+.muted{color:var(--muted)}
+input,select{font-family:inherit;font-size:15px;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(0,135,107,.15)}
+label{font-weight:700;font-size:14px;display:block;margin:14px 0 6px}
+.fade{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{background-color:var(--g);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding-top:72px;padding-bottom:84px;position:relative}
+.hero h1{font-size:clamp(36px,5.6vw,60px);font-weight:800}
+.hero h1 em{font-style:normal;color:#F2D38C}
+.hero p{font-size:18px;opacity:.85;max-width:540px;margin:18px 0 28px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .glow{position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(242,211,140,.22),transparent 65%);right:-140px;top:-160px;pointer-events:none}
+[dir=rtl] .hero .glow{right:auto;left:-140px}
+.goalcard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:24px;backdrop-filter:blur(6px)}
+.goalcard h3{font-size:14px;font-weight:700;opacity:.8;text-transform:uppercase;letter-spacing:.1em}
+[dir=rtl] .goalcard h3{letter-spacing:0}
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.ring{text-align:center}
+.ring svg{width:100%;max-width:150px}
+.ring .n{font-size:30px;font-weight:800}
+.ring .of{font-size:13px;opacity:.7}
+.ring .lb{font-weight:700;margin-top:4px}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.85}
+.live i{width:8px;height:8px;border-radius:50%;background:#4ADE80;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}70%{box-shadow:0 0 0 10px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.ticker{margin-top:14px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;font-size:13.5px;min-height:44px}
+.ticker div{animation:fade .5s both}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-top:44px;padding-bottom:64px}}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);margin-top:-40px;position:relative;z-index:2;padding:0}
+.strip>div{padding:22px;border-inline-end:1px solid var(--line)}
+.strip>div:last-child{border:0}
+.strip .v{font-size:32px;font-weight:800;color:var(--g)}
+.strip .k{color:var(--ink2);font-size:14px;font-weight:600}
+@media(max-width:760px){.strip{grid-template-columns:1fr 1fr}.strip>div:nth-child(2){border-inline-end:0}.strip>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.steps{grid-template-columns:repeat(3,1fr)}
+.step .num{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--g3);color:var(--g1);font-weight:800;font-size:18px;margin-bottom:14px}
+.step h3{font-size:19px;margin-bottom:6px}
+.step p{color:var(--ink2);margin:0}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+#map{height:480px;border-radius:var(--r);box-shadow:var(--sh);z-index:1}
+.maptools{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.pin span{transform:rotate(45deg);font-size:14px}
+.pin.masjid{background:var(--g2)}.pin.business{background:var(--gold)}.pin.pantry{background:#5B6B8C}
+.leaflet-popup-content{font-family:var(--font);margin:14px 16px}
+.leaflet-popup-content b{font-size:15px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.cost{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.cost table{width:100%;border-collapse:collapse}
+.cost td{padding:12px 0;border-bottom:1px solid var(--line)}
+.cost td:last-child{text-align:end;font-weight:800}
+.cost tr.tot td{border:0;font-size:20px;color:var(--g)}
+.vs{background-color:var(--g);color:#fff;display:flex;flex-direction:column;justify-content:center}
+.vs .big{font-size:clamp(54px,8vw,84px);font-weight:800;line-height:1;color:#F2D38C}
+.vs s{opacity:.55;font-size:28px;font-weight:700}
+@media(max-width:860px){.cost{grid-template-columns:1fr}}
+.road{grid-template-columns:repeat(4,1fr)}
+.road .q{font-weight:800;color:var(--gold);font-size:13px;letter-spacing:.1em}
+.road h3{font-size:17px;margin:6px 0}
+.road p{color:var(--ink2);font-size:14px;margin:0}
+.road .done{border-top:4px solid var(--g2)}.road .now{border-top:4px solid var(--gold)}.road .next{border-top:4px solid var(--line)}
+@media(max-width:860px){.road{grid-template-columns:1fr 1fr}}
+footer{background:#0A2E27;color:#cfe;padding:40px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;opacity:.85}
+.page{padding:40px 0 80px}
+.pagehead{margin-bottom:26px}
+.pagehead h1{font-size:clamp(28px,4vw,38px);margin:6px 0 8px}
+.two{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.prog{display:flex;gap:6px;margin-bottom:18px}
+.prog i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.prog i.on{background:var(--g2)}
+.needs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.need{border:1.5px solid var(--line);border-radius:16px;padding:16px 10px;text-align:center;background:#fff;font-weight:700;font-size:15px;color:var(--ink);transition:.15s}
+.need .e{font-size:28px;display:block;margin-bottom:4px}
+.need.on{border-color:var(--g2);background:var(--g3);color:var(--g1);box-shadow:inset 0 0 0 1px var(--g2)}
+@media(max-width:520px){.needs{grid-template-columns:1fr 1fr}}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:700;color:var(--ink)}
+.stepper b{font-size:22px;min-width:30px;text-align:center}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:800;letter-spacing:.08em;color:var(--g);background:var(--g3);padding:10px 18px;border-radius:14px;display:inline-block;direction:ltr}
+.timeline{list-style:none;padding:0;margin:18px 0 0}
+.timeline li{position:relative;padding:0 0 22px;padding-inline-start:34px}
+.timeline li:before{content:"";position:absolute;inset-inline-start:9px;top:22px;bottom:0;width:2px;background:var(--line)}
+.timeline li:last-child:before{display:none}
+.timeline li i{position:absolute;inset-inline-start:0;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;font-style:normal;color:#fff}
+.timeline li.ok i{background:var(--g2);border-color:var(--g2)}
+.timeline li.cur i{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 5px var(--gold2)}
+.timeline li b{display:block}
+.timeline li span{color:var(--muted);font-size:13.5px}
+.privacy{display:flex;gap:12px;background:var(--g3);border-radius:14px;padding:14px 16px;color:var(--g1);font-size:14px;margin-top:16px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.item .t{font-weight:700}
+.item .s{font-size:13px;color:var(--muted)}
+.tabs{display:inline-flex;background:#EFEBE1;border-radius:999px;padding:4px;gap:4px;margin-bottom:20px}
+.tabs button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font-weight:700;color:var(--ink2)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.jobs{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.job h3{font-size:18px;margin:10px 0 4px}
+.job .pay{font-weight:800;color:var(--g);font-size:17px;margin:10px 0}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.kpi .k{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+[dir=rtl] .kpi .k{letter-spacing:0}
+.kpi .v{font-size:34px;font-weight:800;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:13px;color:var(--ink2)}
+.bar{height:8px;border-radius:9px;background:#EEF0EE;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--g2);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar.gold i{background:var(--gold)}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
+.charts{grid-template-columns:1.3fr 1fr;margin-top:18px}
+@media(max-width:900px){.charts{grid-template-columns:1fr}}
+.chart{position:relative}
+.chart h3{font-size:16px}
+.chart .sub{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font-family:"Plus Jakarta Sans",sans-serif;fill:var(--muted);font-size:11px}
+[dir=rtl] .chart text{font-family:"Noto Kufi Arabic",sans-serif}
+.chart .lab{fill:var(--ink2);font-weight:700;font-size:12px}
+.tip{position:absolute;top:0;left:0;pointer-events:none;background:#14231F;color:#fff;font-size:12.5px;padding:8px 10px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.2);white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5}
+.tip b{display:block;margin-bottom:2px}
+.tip .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px}
+.lg{display:flex;gap:14px;font-size:12.5px;color:var(--ink2);font-weight:600}
+.lg i{display:inline-block;width:14px;height:3px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+.tview{font-size:13px;border-collapse:collapse;width:100%;margin-top:8px}
+.tview td,.tview th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start}
+.linkbtn{background:none;border:0;color:var(--g1);font-weight:700;font-size:13px;padding:0}
+.queues{grid-template-columns:1fr 1fr;margin-top:18px}
+@media(max-width:900px){.queues{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#14231F;color:#fff;padding:13px 20px;border-radius:14px;font-weight:600;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:.3s;z-index:3000;max-width:90vw;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:rgba(10,30,25,.5);display:grid;place-items:center;z-index:2500;padding:20px;animation:fade .2s both}
+.modal .card{max-width:440px;width:100%}
+
+</style>
+</head>
+<body>
+<header class="pattern">
+  <div class="wrap nav">
+    <a class="brand" href="#/">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0E6B57"/><g fill="none" stroke="#F2D38C" stroke-width="2"><rect x="11" y="11" width="18" height="18" rx="1.5"/><rect x="11" y="11" width="18" height="18" rx="1.5" transform="rotate(45 20 20)"/></g><path d="M20 25.5c-3.6-2.4-5.4-4.3-5.4-6.3 0-1.6 1.2-2.7 2.6-2.7 1.1 0 2.1.6 2.8 1.6.7-1 1.7-1.6 2.8-1.6 1.4 0 2.6 1.1 2.6 2.7 0 2-1.8 3.9-5.4 6.3z" fill="#fff"/></svg>
+      <span>Awn</span><span class="ar">عون</span>
+    </a>
+    <button class="burger" onclick="document.querySelector('.links').classList.toggle('open')" aria-label="Menu">☰</button>
+    <nav class="links" id="links"></nav>
+    <button class="lang" onclick="toggleLang()" id="langBtn">العربية</button>
+  </div>
+</header>
+<div class="demo" id="demoBar"></div>
+<main id="app"></main>
+<footer><div class="wrap"><div><b style="color:#fff">Awn · عون</b> — <span data-t="foot1"></span></div><div data-t="foot2"></div></div></footer>
+<div class="toast" id="toast"></div>
+<script>
+/* ============ i18n ============ */
+const T={en:{
+nav_home:"Home",nav_family:"Get help",nav_partner:"Partners",nav_jobs:"Jobs",nav_dash:"Dashboard",
+demo:"Presentation demo · all names and numbers are sample data · nothing leaves this device",
+hero_t:"No family should face hard times <em>alone.</em>",
+hero_p:"Awn connects families in need with the masajid and local businesses ready to help, for formula, diapers, food and real jobs. Private, fast, and built by the community.",
+cta_help:"I need help",cta_give:"I want to give",
+goal_t:"Year one goal",live:"Live",partners:"Partners",families:"Families served",of:"of",
+s_needs:"Needs met",s_jobs:"People hired",s_days:"Avg. days to help",s_hoods:"Neighborhoods",
+how_e:"How it works",how_t:"Three steps from need to help.",how_p:"Families never have to explain themselves twice, and partners never have to guess who needs what.",
+h1t:"A family asks",h1p:"They pick what they need in under a minute: formula, diapers, food, clothing, hygiene, or work. No name is shown to anyone.",
+h2t:"A masjid vouches",h2p:"A partner masjid confirms the family is real and in need. That keeps Awn trusted and stops misuse.",
+h3t:"The nearest partner helps",h3p:"Awn matches the need to the closest partner who has it and tells the family where to pick it up, or who is hiring.",
+map_e:"The network",map_t:"Help is closer than it looks.",map_p:"Every pin is a masjid, business or pantry on Awn. Gold dots are open requests, shown roughly so no family can be found.",
+all:"All",show_req:"Open requests",
+lg_m:"Masjid",lg_b:"Business",lg_p:"Food pantry",lg_r:"Open request (approximate)",
+cost_e:"What it costs",cost_t:"It doesn't take $10,000.",cost_p:"Awn runs on free tools that comfortably handle 50 partners and 1,000 families. The only bill is the name.",
+c1:"Domain name (awnhub.org)",c2:"Hosting (Cloudflare Pages / GitHub Pages)",c3:"Database + sign-in (Supabase free tier)",c4:"Maps (OpenStreetMap)",c5:"Text + email alerts (free tiers)",ctot:"Total per year",
+vs1:"per year to run",vs2:"vs. a typical agency quote",
+road_e:"Year one",road_t:"The road to 50 and 1,000.",
+q1t:"Launch",q1p:"3 founding masajid, first 100 families, vouching system live.",
+q2t:"Grow the network",q2p:"Local businesses join; jobs board opens; 25 partners.",
+q3t:"Scale up",q3p:"600+ families, text alerts, Arabic and Somali versions.",
+q4t:"Hit the goal",q4p:"50 partners, 1,000 families, yearly impact report to donors.",
+foot1:"connecting families to the help around them.",foot2:"A Tarbiya Ilm camp project",
+f_e:"For families",f_t:"Tell us what you need.",f_p:"It takes one minute. Your name is never shown to partners: they only see a code.",
+f_s1:"What do you need?",f_s2:"Your household",f_s3:"Who can vouch for you?",
+size:"People in your home",kids:"Children under 3",hood:"Your neighborhood",vouch:"Your masjid (they confirm your request)",phone:"Phone for text updates (optional)",
+next:"Continue",back:"Back",submit:"Send my request",another:"New request",
+priv:"Private by design. Partners see only your code, your needs and a rough area. Never your name, address or phone.",
+done_t:"Request sent. You're in good hands.",done_p:"Save this code. Use it to check your request or apply for jobs.",
+track:"Track a request",track_p:"Enter your Awn code. Try AWN-K2025.",go:"Check",notfound:"No request found with that code.",
+t_sub:"Request received",t_ver:"Confirmed by your masjid",t_mat:"Matched with a partner",t_del:"Help delivered",
+t_sub2:"We got it and sent it to your masjid.",t_ver2:"Your masjid confirmed you. Now finding the closest partner.",t_mat2:"Pick up at",t_del2:"Alhamdulillah, this need was met.",
+p_e:"For masajid & businesses",p_t:"Be the help in your neighborhood.",p_p:"List what you can give and who you're hiring. Awn sends you the families closest to you.",
+tab_join:"Join Awn",tab_portal:"Partner portal",
+p_name:"Organization name",p_type:"Type",t_m:"Masjid",t_b:"Business",t_p:"Food pantry",p_hood:"Neighborhood",p_give:"What you can give",p_job:"Hiring? Job title (optional)",p_pay:"Pay (e.g. $16/hr)",p_join:"Join the network",
+p_joined:"Welcome to Awn! You're now on the map.",
+signed:"Signed in as",near:"Families near you who need what you give",mine:"Your matched families",take:"I'll help",fulfill:"Mark delivered",
+none_near:"No open requests near you right now.",none_mine:"No matched families yet.",
+j_e:"Jobs board",j_t:"Work that changes a family's year.",j_p:"Partners hire Awn families first. Apply with your Awn code: no résumé needed.",apply:"Apply",
+ap_t:"Apply for",ap_p:"Enter your Awn code. The employer sees your code and household size only, until you choose to share more.",ap_go:"Send application",ap_ok:"Application sent to",cancel:"Cancel",
+d_e:"Organizer dashboard",d_t:"Awn at a glance.",
+k_p:"Partners",k_f:"Families",k_m:"Needs met",k_o:"Waiting for help",
+k_pd:"toward the goal of 50",k_fd:"toward the goal of 1,000",k_md:"this year",k_od:"right now",
+ch1:"Progress toward year-one goals",ch1s:"Share of each goal reached, by month",ch2:"Open needs by type",ch2s:"Families still waiting, by what they need",
+tbl:"Table view",chv:"Chart view",goal:"Goal",
+q_ver:"Waiting for masjid confirmation",q_mat:"Confirmed, waiting for a match",verify:"Confirm",automatch:"Auto-match all",
+matched_n:"families matched to the nearest partner",reset:"Reset demo data",m:"Month",
+c_formula:"Formula",c_diapers:"Diapers",c_food:"Food",c_clothing:"Clothing",c_hygiene:"Hygiene",c_job:"A job",
+st_submitted:"New",st_verified:"Confirmed",st_matched:"Matched",st_delivered:"Delivered",
+ppl:"people",kid:"under 3",fam:"Family",near_km:"mi away",open:"open",hiring:"Hiring",gives:"Gives",
+tk_d:"was helped by",tk_j:"joined Awn",tk_h:"hired a family member",
+},
+ar:{
+nav_home:"الرئيسية",nav_family:"اطلب المساعدة",nav_partner:"الشركاء",nav_jobs:"الوظائف",nav_dash:"لوحة التحكم",
+demo:"عرض تجريبي · كل الأسماء والأرقام أمثلة · لا شيء يغادر هذا الجهاز",
+hero_t:"لا ينبغي لأي أسرة أن تواجه الشدة <em>وحدها.</em>",
+hero_p:"عون يربط الأسر المحتاجة بالمساجد والمحلات القريبة المستعدة للمساعدة: حليب الأطفال، الحفاضات، الطعام، ووظائف حقيقية. خاص وسريع ومن المجتمع.",
+cta_help:"أحتاج مساعدة",cta_give:"أريد أن أساعد",
+goal_t:"هدف السنة الأولى",live:"مباشر",partners:"شريك",families:"أسرة خُدمت",of:"من",
+s_needs:"احتياج تمت تلبيته",s_jobs:"شخص توظّف",s_days:"متوسط أيام المساعدة",s_hoods:"حي",
+how_e:"كيف يعمل",how_t:"ثلاث خطوات من الحاجة إلى العون.",how_p:"لا تشرح الأسرة حالها مرتين، ولا يخمّن الشريك من يحتاج ماذا.",
+h1t:"الأسرة تطلب",h1p:"تختار ما تحتاجه في أقل من دقيقة: حليب، حفاضات، طعام، ملابس، نظافة، أو عمل. لا يظهر اسمها لأحد.",
+h2t:"المسجد يزكّي",h2p:"مسجد شريك يؤكد أن الأسرة حقيقية ومحتاجة، فيبقى عون موثوقًا ويُمنع سوء الاستخدام.",
+h3t:"أقرب شريك يساعد",h3p:"يطابق عون الحاجة مع أقرب شريك يملكها ويخبر الأسرة أين تستلمها أو من يوظّف.",
+map_e:"الشبكة",map_t:"العون أقرب مما تظن.",map_p:"كل علامة مسجد أو محل أو بنك طعام على عون. النقاط الذهبية طلبات مفتوحة بموقع تقريبي حتى لا يُعرف أحد.",
+all:"الكل",show_req:"الطلبات المفتوحة",
+lg_m:"مسجد",lg_b:"محل",lg_p:"بنك طعام",lg_r:"طلب مفتوح (تقريبي)",
+cost_e:"التكلفة",cost_t:"لا يحتاج 10,000 دولار.",cost_p:"عون يعمل بأدوات مجانية تكفي 50 شريكًا و1000 أسرة بسهولة. الفاتورة الوحيدة هي اسم الموقع.",
+c1:"اسم النطاق (awnhub.org)",c2:"الاستضافة (Cloudflare / GitHub Pages)",c3:"قاعدة البيانات وتسجيل الدخول (Supabase مجاني)",c4:"الخرائط (OpenStreetMap)",c5:"رسائل نصية وبريد (مجاني)",ctot:"المجموع في السنة",
+vs1:"في السنة للتشغيل",vs2:"مقابل عرض شركة معتاد",
+road_e:"السنة الأولى",road_t:"الطريق إلى 50 و1000.",
+q1t:"الإطلاق",q1p:"3 مساجد مؤسسة، أول 100 أسرة، نظام التزكية يعمل.",
+q2t:"توسيع الشبكة",q2p:"انضمام المحلات، فتح لوحة الوظائف، 25 شريكًا.",
+q3t:"التوسع",q3p:"أكثر من 600 أسرة، تنبيهات نصية، نسخ بالعربية والصومالية.",
+q4t:"تحقيق الهدف",q4p:"50 شريكًا، 1000 أسرة، تقرير أثر سنوي للمتبرعين.",
+foot1:"يربط الأسر بالعون من حولها.",foot2:"مشروع مخيم تربية وعلم",
+f_e:"للأسر",f_t:"أخبرنا بما تحتاج.",f_p:"دقيقة واحدة فقط. اسمك لا يظهر للشركاء أبدًا: يرون رمزًا فقط.",
+f_s1:"ماذا تحتاج؟",f_s2:"أسرتك",f_s3:"من يزكّيك؟",
+size:"عدد أفراد البيت",kids:"أطفال دون 3 سنوات",hood:"حيّك",vouch:"مسجدك (يؤكد طلبك)",phone:"هاتف للتحديثات (اختياري)",
+next:"متابعة",back:"رجوع",submit:"أرسل طلبي",another:"طلب جديد",
+priv:"الخصوصية أولًا. يرى الشركاء رمزك واحتياجك ومنطقة تقريبية فقط. لا اسم ولا عنوان ولا هاتف.",
+done_t:"تم إرسال الطلب. أنت في أيدٍ أمينة.",done_p:"احفظ هذا الرمز لمتابعة طلبك أو التقديم على الوظائف.",
+track:"تتبّع طلبًا",track_p:"أدخل رمز عون. جرّب AWN-K2025.",go:"تحقق",notfound:"لا يوجد طلب بهذا الرمز.",
+t_sub:"استلمنا الطلب",t_ver:"أكّده مسجدك",t_mat:"تمت المطابقة مع شريك",t_del:"وصل العون",
+t_sub2:"وصلنا وأرسلناه إلى مسجدك.",t_ver2:"أكّدك مسجدك. نبحث الآن عن أقرب شريك.",t_mat2:"الاستلام من",t_del2:"الحمد لله، تمت تلبية الحاجة.",
+p_e:"للمساجد والمحلات",p_t:"كن العون في حيّك.",p_p:"سجّل ما تستطيع تقديمه ومن توظّف، ويرسل لك عون أقرب الأسر إليك.",
+tab_join:"انضم إلى عون",tab_portal:"بوابة الشريك",
+p_name:"اسم الجهة",p_type:"النوع",t_m:"مسجد",t_b:"محل",t_p:"بنك طعام",p_hood:"الحي",p_give:"ما تستطيع تقديمه",p_job:"توظّف؟ المسمى الوظيفي (اختياري)",p_pay:"الأجر (مثل 16$ للساعة)",p_join:"انضم إلى الشبكة",
+p_joined:"أهلًا بك في عون! أنت الآن على الخريطة.",
+signed:"مسجّل باسم",near:"أسر قريبة تحتاج ما تقدمه",mine:"الأسر المطابقة لك",take:"سأساعد",fulfill:"تم التسليم",
+none_near:"لا توجد طلبات قريبة الآن.",none_mine:"لا توجد أسر مطابقة بعد.",
+j_e:"لوحة الوظائف",j_t:"عمل يغيّر سنة أسرة كاملة.",j_p:"الشركاء يوظّفون أسر عون أولًا. قدّم برمز عون دون سيرة ذاتية.",apply:"قدّم",
+ap_t:"التقديم على",ap_p:"أدخل رمز عون. يرى صاحب العمل رمزك وعدد أفراد أسرتك فقط حتى تختار مشاركة المزيد.",ap_go:"أرسل الطلب",ap_ok:"تم إرسال الطلب إلى",cancel:"إلغاء",
+d_e:"لوحة المنظّمين",d_t:"عون في لمحة.",
+k_p:"الشركاء",k_f:"الأسر",k_m:"احتياجات لُبّيت",k_o:"بانتظار العون",
+k_pd:"نحو هدف 50",k_fd:"نحو هدف 1000",k_md:"هذه السنة",k_od:"الآن",
+ch1:"التقدّم نحو أهداف السنة الأولى",ch1s:"نسبة تحقيق كل هدف حسب الشهر",ch2:"الاحتياجات المفتوحة حسب النوع",ch2s:"أسر ما زالت تنتظر، حسب ما تحتاج",
+tbl:"عرض جدول",chv:"عرض رسم",goal:"الهدف",
+q_ver:"بانتظار تأكيد المسجد",q_mat:"مؤكَّد، بانتظار المطابقة",verify:"تأكيد",automatch:"مطابقة تلقائية",
+matched_n:"أسرة طوبقت مع أقرب شريك",reset:"إعادة البيانات التجريبية",m:"شهر",
+c_formula:"حليب أطفال",c_diapers:"حفاضات",c_food:"طعام",c_clothing:"ملابس",c_hygiene:"نظافة",c_job:"وظيفة",
+st_submitted:"جديد",st_verified:"مؤكَّد",st_matched:"مُطابَق",st_delivered:"تم",
+ppl:"أفراد",kid:"دون 3",fam:"أسرة",near_km:"ميل",open:"شاغرة",hiring:"يوظّف",gives:"يقدّم",
+tk_d:"ساعدها",tk_j:"انضم إلى عون",tk_h:"وظّف فردًا من أسرة",
+}};
+let LANG=localStorage.getItem('awn:lang')||'en';
+const t=k=>(T[LANG][k]??T.en[k]??k);
+/* ============ data ============ */
+const CATS=[["formula","🍼"],["diapers","👶"],["food","🥫"],["clothing","🧥"],["hygiene","🧼"],["job","💼"]];
+const ICON=Object.fromEntries(CATS);
+const HOODS={"Clintonville":[40.034,-83.016],"Linden":[40.008,-82.976],"Hilltop":[39.951,-83.072],"Northland":[40.083,-82.985],"Whitehall":[39.967,-82.886],"Near East":[39.968,-82.955],"Franklinton":[39.958,-83.026],"University":[40.002,-83.013],"Westland":[39.928,-83.115],"Hilliard":[40.033,-83.158],"Dublin":[40.099,-83.114],"Reynoldsburg":[39.955,-82.812],"South Side":[39.925,-82.985],"Worthington":[40.093,-83.018]};
+const PARTNERS0=[
+["Masjid Al-Huda","masjid","Northland",["food","formula","diapers","clothing"]],
+["Masjid An-Noor","masjid","Hilliard",["food","diapers","hygiene"]],
+["Masjid Ar-Rahmah","masjid","Linden",["food","formula","clothing"]],
+["Masjid At-Taqwa","masjid","University",["food","hygiene"]],
+["Masjid As-Salam","masjid","Hilltop",["food","diapers","formula"]],
+["Masjid Al-Ihsan","masjid","Whitehall",["food","clothing","hygiene"]],
+["Masjid Al-Falah","masjid","Dublin",["formula","diapers"]],
+["Masjid Al-Iman","masjid","Westland",["food","clothing"]],
+["Masjid Bilal","masjid","Near East",["food","diapers"]],
+["Masjid Al-Furqan","masjid","Reynoldsburg",["food","formula","hygiene"]],
+["Sahara Halal Market","business","Northland",["food","job"],["Stock associate","$15/hr"]],
+["Crescent Family Pharmacy","business","Clintonville",["formula","diapers","hygiene","job"],["Pharmacy clerk","$16/hr"]],
+["Blue Fig Bakery","business","Near East",["food","job"],["Early-shift baker","$17/hr"]],
+["Barakah Cleaning Co.","business","Whitehall",["hygiene","job"],["Cleaning crew","$18/hr"]],
+["Olive Tree Café","business","University",["food","job"],["Barista","$14/hr + tips"]],
+["Madina Auto Care","business","Linden",["job"],["Shop assistant","$17/hr"]],
+["Amana Logistics","business","South Side",["job"],["Warehouse picker","$19/hr"]],
+["Noor Home Health","business","Hilliard",["job"],["Home care aide","$18/hr"]],
+["Zam Zam Grocery","business","Hilltop",["food","formula","job"],["Cashier","$15/hr"]],
+["Petals & Thread Tailors","business","Worthington",["clothing","job"],["Sewing apprentice","$15/hr"]],
+["Little Sprouts Daycare","business","Westland",["diapers","job"],["Classroom aide","$16/hr"]],
+["Saffron Kitchen Catering","business","Franklinton",["food","job"],["Kitchen prep","$16/hr"]],
+["Ibn Sina Clinic Supply","business","Dublin",["hygiene","formula"]],
+["Hikma Tutoring","business","Clintonville",["job"],["Weekend tutor","$20/hr"]],
+["Mid-Ohio Neighbor Pantry","pantry","South Side",["food","hygiene"]],
+["Linden Community Pantry","pantry","Linden",["food","diapers"]],
+["Westside Diaper Bank","pantry","Franklinton",["diapers","formula"]],
+["Hilltop Clothing Closet","pantry","Hilltop",["clothing"]],
+["Northland Family Pantry","pantry","Northland",["food","formula"]],
+["Reynoldsburg Food Shelf","pantry","Reynoldsburg",["food"]],
+["Worthington Care Closet","pantry","Worthington",["clothing","hygiene"]],
+];
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function jit(r,[a,b],s=.018){return[a+(r()-.5)*s*2,b+(r()-.5)*s*2.6]}
+function mkCode(r){const c="ABCDEFGHJKLMNPQRSTUVWXYZ";return"AWN-"+c[Math.floor(r()*24)]+Math.floor(1000+r()*9000)}
+function dist(a,b){const R=3959,toR=x=>x*Math.PI/180,dl=toR(b.lat-a.lat),dg=toR(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function nearest(f,partners){let best=null,bd=1e9;for(const p of partners){if(!f.needs.some(n=>p.offers.includes(n)))continue;const d=dist(f,p);if(d<bd){bd=d;best=p}}return best}
+function seed(){
+  const r=rng(42),hoods=Object.keys(HOODS);
+  const partners=PARTNERS0.map((p,i)=>{const[lat,lng]=jit(r,HOODS[p[2]],.008);return{id:"p"+i,name:p[0],type:p[1],hood:p[2],lat,lng,offers:p[3],job:p[4]?{title:p[4][0],pay:p[4][1],open:1+Math.floor(r()*3)}:null,month:Math.min(7,1+Math.floor(i/4.6))}});
+  const masajid=partners.filter(p=>p.type==="masjid");
+  const families=[];const codes=new Set();
+  for(let i=0;i<612;i++){
+    const hood=hoods[Math.floor(r()*hoods.length)];const[lat,lng]=jit(r,HOODS[hood]);
+    const kids=r()<.55?1+Math.floor(r()*2):0;
+    const needs=[];CATS.forEach(([c])=>{const p={formula:kids?.6:.02,diapers:kids?.7:.03,food:.7,clothing:.25,hygiene:.3,job:.28}[c];if(r()<p)needs.push(c)});
+    if(!needs.length)needs.push("food");
+    let code;do{code=mkCode(r)}while(codes.has(code));codes.add(code);
+    const month=Math.min(7,1+Math.floor(Math.pow(r(),.75)*7));
+    const x=r();let status=x<.72?"delivered":x<.83?"matched":x<.92?"verified":"submitted";
+    if(month<6&&status!=="delivered"&&r()<.8)status="delivered";
+    const f={id:"f"+i,code,hood,lat,lng,size:Math.max(kids+1,1+Math.floor(r()*6)),kids,needs,status,month,vouch:masajid[Math.floor(r()*masajid.length)].name,days:+(1.2+r()*3.2).toFixed(1)};
+    if(status==="matched"||status==="delivered")f.partner=nearest(f,partners)?.id;
+    families.push(f);
+  }
+  Object.assign(families[0],{code:"AWN-K2025",hood:"Linden",lat:40.012,lng:-82.97,size:4,kids:1,needs:["formula","diapers","food"],status:"matched",month:7,vouch:"Masjid Ar-Rahmah"});
+  families[0].partner=nearest(families[0],partners).id;
+  return{partners,families,hires:43,apps:[]};
+}
+let DB=JSON.parse(localStorage.getItem('awn:v1')||"null")||seed();
+const save=()=>localStorage.setItem('awn:v1',JSON.stringify(DB));save();
+const P=id=>DB.partners.find(p=>p.id===id);
+const fmt=n=>n.toLocaleString(LANG==="ar"?"ar-EG":"en-US");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function stats(){
+  const F=DB.families,del=F.filter(f=>f.status==="delivered");
+  return{partners:DB.partners.length,families:F.length,met:del.reduce((s,f)=>s+f.needs.length,0),open:F.filter(f=>f.status!=="delivered").length,
+    hires:DB.hires,days:(del.reduce((s,f)=>s+f.days,0)/Math.max(1,del.length)).toFixed(1),hoods:new Set(DB.partners.map(p=>p.hood)).size}
+}
+/* ============ ui helpers ============ */
+const $=s=>document.querySelector(s);
+function toast(m){const e=$("#toast");e.innerHTML=m;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),3200)}
+function countUp(root=document){root.querySelectorAll("[data-count]").forEach(el=>{const raw=el.dataset.count,to=+raw,dec=(raw.split(".")[1]||"").length;const t0=performance.now(),dur=1300;
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=dec?(to*e).toFixed(dec):fmt(Math.round(to*e));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function ring(val,goal,color){const r=44,c=2*Math.PI*r,pct=Math.min(1,val/goal);
+  return`<svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle class="rg" cx="55" cy="55" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-off="${c*(1-pct)}" transform="rotate(-90 55 55)" style="transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)"/><text x="55" y="61" text-anchor="middle" fill="#fff" font-size="17" font-weight="800" font-family="Plus Jakarta Sans">${Math.round(pct*100)}%</text></svg>`}
+function animRings(){setTimeout(()=>document.querySelectorAll(".rg").forEach(c=>c.style.strokeDashoffset=c.dataset.off),80)}
+function needChips(arr){return arr.map(n=>`<span class="tag gray">${ICON[n]} ${t("c_"+n)}</span>`).join(" ")}
+/* ============ router ============ */
+const route=()=>location.hash.replace(/^#\/?/,"").split("/")[0];
+function nav(){const cur=route();
+  $("#links").innerHTML=[["","nav_home"],["family","nav_family"],["partner","nav_partner"],["jobs","nav_jobs"],["dashboard","nav_dash"]].map(([h,k])=>`<a href="#/${h}" class="${cur===h?"on":""}">${t(k)}</a>`).join("");
+  $("#links").classList.remove("open")}
+function render(){nav();document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
+  $("#langBtn").textContent=LANG==="ar"?"English":"العربية";$("#demoBar").textContent=t("demo");
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  const ROUTES={"":home,"family":family,"partner":partner,"jobs":jobs,"dashboard":dash};
+  stopTicker();(ROUTES[route()]||home)();window.scrollTo({top:0})}
+function toggleLang(){LANG=LANG==="ar"?"en":"ar";localStorage.setItem("awn:lang",LANG);render()}
+window.addEventListener("hashchange",render);
+/* ============ HOME ============ */
+let tickTimer=null;function stopTicker(){clearInterval(tickTimer)}
+function home(){
+  const s=stats();
+  $("#app").innerHTML=`
+  <section class="hero pattern"><div class="glow"></div><div class="wrap">
+    <div class="fade"><h1>${t("hero_t")}</h1><p>${t("hero_p")}</p>
+      <div class="cta"><a class="btn p" href="#/family">${t("cta_help")} →</a><a class="btn o" href="#/partner">${t("cta_give")}</a></div></div>
+    <div class="goalcard fade" style="animation-delay:.12s">
+      <div class="between"><h3>${t("goal_t")}</h3><span class="live"><i></i>${t("live")}</span></div>
+      <div class="rings">
+        <div class="ring">${ring(s.partners,50,"#F2D38C")}<div><span class="n" data-count="${s.partners}">0</span> <span class="of">${t("of")} 50</span></div><div class="lb">${t("partners")}</div></div>
+        <div class="ring">${ring(s.families,1000,"#5EE0B8")}<div><span class="n" data-count="${s.families}">0</span> <span class="of">${t("of")} 1,000</span></div><div class="lb">${t("families")}</div></div>
+      </div>
+      <div class="ticker" id="ticker"></div>
+    </div></div></section>
+  <div class="wrap"><div class="card strip">
+    <div><div class="v" data-count="${s.met}">0</div><div class="k">${t("s_needs")}</div></div>
+    <div><div class="v" data-count="${s.hires}">0</div><div class="k">${t("s_jobs")}</div></div>
+    <div><div class="v" data-count="${s.days}">0</div><div class="k">${t("s_days")}</div></div>
+    <div><div class="v" data-count="${s.hoods}">0</div><div class="k">${t("s_hoods")}</div></div>
+  </div></div>
+  <section class="sec"><div class="wrap">
+    <div class="eyebrow">${t("how_e")}</div><h2>${t("how_t")}</h2><p class="lead">${t("how_p")}</p>
+    <div class="grid steps" style="margin-top:30px">
+      ${[1,2,3].map(i=>`<div class="card step"><div class="num">${i}</div><h3>${t("h"+i+"t")}</h3><p>${t("h"+i+"p")}</p></div>`).join("")}
+    </div></div></section>
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="eyebrow">${t("map_e")}</div><h2>${t("map_t")}</h2><p class="lead">${t("map_p")}</p>
+    <div class="maptools" id="mapf"></div>
+    <div id="map"></div>
+    <div class="legend"><span><i style="background:var(--g2)"></i>${t("lg_m")}</span><span><i style="background:var(--gold)"></i>${t("lg_b")}</span><span><i style="background:#5B6B8C"></i>${t("lg_p")}</span><span><i style="background:#E0A93A;opacity:.6"></i>${t("lg_r")}</span></div>
+  </div></section>
+  <section class="sec"><div class="wrap">
+    <div class="eyebrow">${t("road_e")}</div><h2>${t("road_t")}</h2>
+    <div class="grid road" style="margin-top:28px">
+      ${[["Q1","done"],["Q2","done"],["Q3","now"],["Q4","next"]].map(([q,c],i)=>`<div class="card ${c}"><div class="q">${q}</div><h3>${t("q"+(i+1)+"t")}</h3><p>${t("q"+(i+1)+"p")}</p></div>`).join("")}
+    </div></div></section>`;
+  countUp();animRings();MAP=null;buildMap();startTicker();
+}
+function startTicker(){const box=$("#ticker");if(!box)return;
+  const jobsP=DB.partners.filter(x=>x.job),del=DB.families.filter(f=>f.status==="delivered"&&P(f.partner));
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const msg=()=>{const x=Math.random();
+    if(x<.6&&del.length){const f=pick(del),p=P(f.partner);return`${ICON[f.needs[0]]} <b>${f.code}</b> ${t("tk_d")} <b>${esc(p.name)}</b> · ${f.hood}`}
+    if(x<.8||!jobsP.length)return`🤝 <b>${esc(pick(DB.partners).name)}</b> ${t("tk_j")}`;
+    return`💼 <b>${esc(pick(jobsP).name)}</b> ${t("tk_h")}`};
+  const show=()=>{box.innerHTML=`<div>${msg()}</div>`};show();tickTimer=setInterval(show,3600)}
+let MAP=null,mapCat="all",showReq=true;
+function buildMap(){
+  const f=$("#mapf");
+  f.innerHTML=`<span class="chip ${mapCat==="all"?"on":""}" data-c="all">${t("all")}</span>`+CATS.map(([c,e])=>`<span class="chip ${mapCat===c?"on":""}" data-c="${c}">${e} ${t("c_"+c)}</span>`).join("")+
+   `<span class="chip ${showReq?"on":""}" data-req="1">● ${t("show_req")}</span>`;
+  f.onclick=e=>{const c=e.target.closest(".chip");if(!c)return;if(c.dataset.req)showReq=!showReq;else mapCat=c.dataset.c;buildMap()};
+  if(typeof L==="undefined"){$("#map").innerHTML='<div class="empty">Map needs an internet connection.</div>';return}
+  const keep=MAP?[MAP.getCenter(),MAP.getZoom()]:null;
+  if(MAP){MAP.remove();MAP=null}
+  MAP=L.map("map",{scrollWheelZoom:false}).setView(keep?keep[0]:[40.005,-83.0],keep?keep[1]:11);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(MAP);
+  if(showReq)DB.families.filter(x=>x.status!=="delivered"&&(mapCat==="all"||x.needs.includes(mapCat))).forEach(x=>L.circleMarker([x.lat,x.lng],{radius:4,stroke:false,fillColor:"#E0A93A",fillOpacity:.55}).addTo(MAP));
+  DB.partners.filter(p=>mapCat==="all"||p.offers.includes(mapCat)).forEach(p=>{
+    const em=p.type==="masjid"?"🕌":p.type==="pantry"?"🥫":"🏪";
+    const ic=L.divIcon({className:"",html:`<div class="pin ${p.type}"><span>${em}</span></div>`,iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]});
+    const helped=DB.families.filter(f=>f.partner===p.id&&f.status==="delivered").length;
+    L.marker([p.lat,p.lng],{icon:ic}).addTo(MAP).bindPopup(`<b>${esc(p.name)}</b><br><span class="muted">${t("t_"+p.type[0])} · ${p.hood}</span><div style="margin:8px 0">${needChips(p.offers.filter(o=>o!=="job"))}</div>${p.job?`<div>💼 <b>${t("hiring")}:</b> ${esc(p.job.title)} · ${esc(p.job.pay)}</div>`:""}<div style="margin-top:6px;color:var(--g1);font-weight:700">❤ ${helped} ${t("families")}</div>`);
+  });
+}
+/* ============ FAMILY ============ */
+const FS0=()=>({step:0,needs:[],size:3,kids:1,hood:"Linden",vouch:"",phone:"",done:null});
+let FS=FS0();
+function family(){
+  const masajid=DB.partners.filter(p=>p.type==="masjid");if(!FS.vouch)FS.vouch=masajid[0].name;
+  let body="";
+  if(FS.done){const f=DB.families.find(x=>x.code===FS.done);
+    body=`<div class="fade" style="text-align:center;padding:10px 0"><div style="font-size:52px">🤲</div><h2 style="margin:6px 0 8px">${t("done_t")}</h2><p class="muted">${t("done_p")}</p><div class="code">${f.code}</div>${timeline(f)}
+      <button class="btn l" style="margin-top:8px" onclick="FS=FS0();family()">＋ ${t("another")}</button></div>`;
+  }else{
+    body=`<div class="prog">${[0,1,2].map(i=>`<i class="${i<=FS.step?"on":""}"></i>`).join("")}</div>`;
+    if(FS.step===0)body+=`<h3 style="margin-bottom:14px">${t("f_s1")}</h3><div class="needs">${CATS.map(([c,e])=>`<button class="need ${FS.needs.includes(c)?"on":""}" onclick="tog('${c}')"><span class="e">${e}</span>${t("c_"+c)}</button>`).join("")}</div>`;
+    if(FS.step===1)body+=`<h3>${t("f_s2")}</h3>
+      <label>${t("size")}</label><div class="stepper"><button onclick="FS.size=Math.max(1,FS.size-1);FS.kids=Math.min(FS.kids,FS.size);family()">−</button><b>${FS.size}</b><button onclick="FS.size=Math.min(12,FS.size+1);family()">＋</button></div>
+      <label>${t("kids")}</label><div class="stepper"><button onclick="FS.kids=Math.max(0,FS.kids-1);family()">−</button><b>${FS.kids}</b><button onclick="FS.kids=Math.min(FS.size,FS.kids+1);family()">＋</button></div>
+      <label>${t("hood")}</label><select onchange="FS.hood=this.value">${Object.keys(HOODS).map(h=>`<option ${h===FS.hood?"selected":""}>${h}</option>`).join("")}</select>`;
+    if(FS.step===2)body+=`<h3>${t("f_s3")}</h3>
+      <label>${t("vouch")}</label><select onchange="FS.vouch=this.value">${masajid.map(m=>`<option ${m.name===FS.vouch?"selected":""}>${esc(m.name)}</option>`).join("")}</select>
+      <label>${t("phone")}</label><input inputmode="tel" placeholder="(614) 555-0100" value="${esc(FS.phone)}" oninput="FS.phone=this.value">`;
+    body+=`<div class="privacy"><span>🔒</span><span>${t("priv")}</span></div>
+      <div class="between" style="margin-top:20px">${FS.step?`<button class="btn l" onclick="FS.step--;family()">${t("back")}</button>`:"<span></span>"}
+      ${FS.step<2?`<button class="btn g" ${FS.needs.length?"":"disabled"} onclick="FS.step++;family()">${t("next")} →</button>`:`<button class="btn p" onclick="submitFamily()">${t("submit")}</button>`}</div>`;
+  }
+  $("#app").innerHTML=`<div class="page"><div class="wrap">
+    <div class="pagehead"><div class="eyebrow">${t("f_e")}</div><h1>${t("f_t")}</h1><p class="lead">${t("f_p")}</p></div>
+    <div class="two"><div class="card fade">${body}</div>
+      <div class="card fade" style="animation-delay:.08s"><h3>${t("track")}</h3><p class="muted" style="margin:4px 0 12px">${t("track_p")}</p>
+        <div class="row"><input id="tc" placeholder="AWN-K2025" style="flex:1;min-width:150px;text-transform:uppercase" onkeydown="if(event.key==='Enter')doTrack()"><button class="btn g" onclick="doTrack()">${t("go")}</button></div><div id="tr"></div></div>
+    </div></div></div>`;
+}
+function tog(c){const i=FS.needs.indexOf(c);i<0?FS.needs.push(c):FS.needs.splice(i,1);family()}
+function submitFamily(){const r=rng(Date.now()%1e9);let code;do{code=mkCode(r)}while(DB.families.some(f=>f.code===code));
+  const[lat,lng]=jit(r,HOODS[FS.hood]);
+  DB.families.push({id:"f"+Date.now(),code,hood:FS.hood,lat,lng,size:FS.size,kids:FS.kids,needs:[...FS.needs],status:"submitted",month:7,vouch:FS.vouch,days:1.5});save();FS.done=code;family();toast("✅ "+code)}
+function doTrack(){const c=$("#tc").value.trim().toUpperCase();const f=DB.families.find(x=>x.code===c);$("#tr").innerHTML=f?`<div class="fade" style="margin-top:14px"><div class="between"><b>${f.code}</b><span class="tag">${t("st_"+f.status)}</span></div><div style="margin-top:8px">${needChips(f.needs)}</div>${timeline(f)}</div>`:`<p style="color:var(--crit);margin-top:12px">${t("notfound")}</p>`}
+function timeline(f){const order=["submitted","verified","matched","delivered"],at=order.indexOf(f.status),all=f.status==="delivered";const p=P(f.partner);
+  const rows=[[t("t_sub"),t("t_sub2")],[t("t_ver"),t("t_ver2")],[t("t_mat"),p?`${t("t_mat2")} <b>${esc(p.name)}</b> · ${p.hood}`:""],[t("t_del"),t("t_del2")]];
+  return`<ul class="timeline" style="text-align:start">${rows.map(([a,b],i)=>{const ok=i<at||all,cur=i===at&&!all;return`<li class="${ok?"ok":cur?"cur":""}"><i>${ok?"✓":""}</i><b>${a}</b><span>${i<=at?b:""}</span></li>`}).join("")}</ul>`}
+
+/* ============ PARTNER ============ */
+const PJ0=()=>({name:"",type:"masjid",hood:"Clintonville",offers:["food"],job:"",pay:""});
+let PT=localStorage.getItem("awn:ptab")||"join",PME=localStorage.getItem("awn:pme")||"p2",PJ=PJ0();
+function partner(){
+  let body="";
+  if(PT==="join"){
+    body=`<div class="card fade"><label style="margin-top:0">${t("p_name")}</label><input value="${esc(PJ.name)}" oninput="PJ.name=this.value" placeholder="Masjid Al-Nur">
+      <label>${t("p_type")}</label><div class="row">${["masjid","business","pantry"].map(x=>`<span class="chip ${PJ.type===x?"on":""}" onclick="PJ.type='${x}';partner()">${t("t_"+x[0])}</span>`).join("")}</div>
+      <label>${t("p_hood")}</label><select onchange="PJ.hood=this.value">${Object.keys(HOODS).map(h=>`<option ${h===PJ.hood?"selected":""}>${h}</option>`).join("")}</select>
+      <label>${t("p_give")}</label><div class="row">${CATS.filter(c=>c[0]!=="job").map(([c,e])=>`<span class="chip ${PJ.offers.includes(c)?"on":""}" onclick="pjTog('${c}')">${e} ${t("c_"+c)}</span>`).join("")}</div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px"><div><label>${t("p_job")}</label><input value="${esc(PJ.job)}" oninput="PJ.job=this.value" placeholder="Cashier"></div><div><label>${t("p_pay")}</label><input value="${esc(PJ.pay)}" oninput="PJ.pay=this.value" placeholder="$16/hr"></div></div>
+      <button class="btn p" style="margin-top:22px" onclick="joinPartner()">${t("p_join")} →</button></div>`;
+  }else{
+    const me=P(PME)||DB.partners[0];
+    const open=DB.families.filter(f=>f.status==="verified"&&f.needs.some(n=>me.offers.includes(n))).map(f=>({f,d:dist(f,me)})).sort((a,b)=>a.d-b.d).slice(0,8);
+    const mine=DB.families.filter(f=>f.partner===me.id&&f.status==="matched");
+    const card=(f,d,btn)=>`<div class="item fade"><div><div class="t">${t("fam")} ${f.code}</div><div class="s">${f.size} ${t("ppl")}${f.kids?` · ${f.kids} ${t("kid")}`:""} · ${f.hood}${d!=null?` · ${d.toFixed(1)} ${t("near_km")}`:""}</div><div style="margin-top:6px">${needChips(f.needs.filter(n=>me.offers.includes(n)))}</div></div>${btn}</div>`;
+    body=`<div class="card fade"><div class="between" style="margin-bottom:16px"><div style="min-width:240px"><span class="muted">${t("signed")}</span><select style="margin-top:6px" onchange="PME=this.value;localStorage.setItem('awn:pme',PME);partner()">${DB.partners.map(p=>`<option value="${p.id}" ${p.id===me.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+      <div>${t("gives")}: ${needChips(me.offers.filter(o=>o!=="job"))}</div></div>
+      <h3 style="margin:10px 0 12px">${t("mine")} <span class="tag gold">${mine.length}</span></h3>
+      <div class="list">${mine.length?mine.map(f=>card(f,null,`<button class="btn g sm" onclick="fulfill('${f.id}')">✓ ${t("fulfill")}</button>`)).join(""):`<div class="empty">${t("none_mine")}</div>`}</div>
+      <h3 style="margin:24px 0 12px">${t("near")} <span class="tag">${open.length}</span></h3>
+      <div class="list">${open.length?open.map(({f,d})=>card(f,d,`<button class="btn p sm" onclick="takeFam('${f.id}')">${t("take")}</button>`)).join(""):`<div class="empty">${t("none_near")}</div>`}</div></div>`;
+  }
+  $("#app").innerHTML=`<div class="page"><div class="wrap">
+    <div class="pagehead"><div class="eyebrow">${t("p_e")}</div><h1>${t("p_t")}</h1><p class="lead">${t("p_p")}</p></div>
+    <div class="tabs"><button class="${PT==="join"?"on":""}" onclick="setPT('join')">${t("tab_join")}</button><button class="${PT==="portal"?"on":""}" onclick="setPT('portal')">${t("tab_portal")}</button></div>
+    ${body}</div></div>`;
+}
+function setPT(x){PT=x;localStorage.setItem("awn:ptab",x);partner()}
+function pjTog(c){const i=PJ.offers.indexOf(c);i<0?PJ.offers.push(c):PJ.offers.splice(i,1);partner()}
+function joinPartner(){if(!PJ.name.trim()){toast("✏️ "+t("p_name"));return}
+  const r=rng(Date.now()%1e9),[lat,lng]=jit(r,HOODS[PJ.hood],.008),id="p"+Date.now();
+  const offers=[...PJ.offers];if(PJ.job.trim())offers.push("job");
+  DB.partners.push({id,name:PJ.name.trim(),type:PJ.type,hood:PJ.hood,lat,lng,offers,job:PJ.job.trim()?{title:PJ.job.trim(),pay:PJ.pay.trim()||"—",open:1}:null,month:7});
+  save();PME=id;localStorage.setItem("awn:pme",id);PJ=PJ0();
+  toast("🎉 "+t("p_joined")+` (${DB.partners.length}/50)`);setPT("portal")}
+function takeFam(id){const f=DB.families.find(x=>x.id===id);f.status="matched";f.partner=PME;save();toast("🤝 "+f.code);partner()}
+function fulfill(id){const f=DB.families.find(x=>x.id===id);f.status="delivered";f.days=1.8;save();toast("❤️ "+f.code+" · "+t("t_del"));partner()}
+/* ============ JOBS ============ */
+function jobs(){
+  const js=DB.partners.filter(p=>p.job);
+  $("#app").innerHTML=`<div class="page"><div class="wrap">
+    <div class="pagehead"><div class="eyebrow">${t("j_e")}</div><h1>${t("j_t")}</h1><p class="lead">${t("j_p")}</p></div>
+    <div class="grid jobs">${js.map((p,i)=>`<div class="card job fade" style="animation-delay:${i*.03}s"><div class="between"><span class="tag ${p.type==="masjid"?"":"gold"}">${t("t_"+p.type[0])}</span><span class="muted" style="font-size:13px">📍 ${p.hood}</span></div>
+      <h3>${esc(p.job.title)}</h3><div class="muted">${esc(p.name)}</div><div class="pay">${esc(p.job.pay)}</div>
+      <div class="between"><span class="muted" style="font-size:13px">${p.job.open} ${t("open")}</span><button class="btn g sm" onclick="applyJob('${p.id}')">${t("apply")} →</button></div></div>`).join("")}</div></div></div>`;
+}
+function applyJob(id){const p=P(id);const m=document.createElement("div");m.className="modal";
+  m.innerHTML=`<div class="card"><h3>${t("ap_t")} ${esc(p.job.title)}</h3><p class="muted">${esc(p.name)} · ${esc(p.job.pay)}</p><p style="font-size:14px;color:var(--ink2)">${t("ap_p")}</p><input id="apc" placeholder="AWN-K2025" style="text-transform:uppercase"><p id="ape" style="color:var(--crit);font-size:13px;margin:6px 0 0"></p>
+   <div class="between" style="margin-top:16px"><button class="btn l" onclick="this.closest('.modal').remove()">${t("cancel")}</button><button class="btn p" id="apgo">${t("ap_go")}</button></div></div>`;
+  document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};
+  m.querySelector("#apgo").onclick=()=>{const c=m.querySelector("#apc").value.trim().toUpperCase();if(!DB.families.some(f=>f.code===c)){m.querySelector("#ape").textContent=t("notfound");return}
+    DB.apps.push({code:c,partner:id});save();m.remove();toast("📨 "+t("ap_ok")+" "+esc(p.name))}}
+
+/* ============ DASHBOARD ============ */
+let tableView=false;
+function monthly(){const pm=[],fm=[];for(let m=1;m<=7;m++){pm.push(DB.partners.filter(p=>p.month<=m).length);fm.push(DB.families.filter(f=>f.month<=m).length)}return{pm,fm}}
+function resetDemo(){if(confirm(t("reset")+"?")){localStorage.removeItem("awn:v1");DB=seed();save();dash();toast("↺ "+t("reset"))}}
+function dash(){
+  const s=stats(),sub=DB.families.filter(f=>f.status==="submitted").reverse(),ver=DB.families.filter(f=>f.status==="verified");
+  const kpi=(k,v,d,pct,gold)=>`<div class="card kpi"><div class="k">${k}</div><div class="v" data-count="${v}">0</div><div class="d">${d}</div>${pct!=null?`<div class="bar ${gold?"gold":""}"><i style="width:0" data-w="${Math.min(100,pct)}%"></i></div>`:""}</div>`;
+  const qi=(f,btn)=>`<div class="item"><div><div class="t">${f.code} <span class="tag gray">${f.hood}</span></div><div class="s">${f.size} ${t("ppl")} · 🕌 ${esc(f.vouch)}</div><div style="margin-top:6px">${needChips(f.needs)}</div></div>${btn}</div>`;
+  $("#app").innerHTML=`<div class="page"><div class="wrap">
+    <div class="pagehead between"><div><div class="eyebrow">${t("d_e")}</div><h1>${t("d_t")}</h1></div><button class="btn l sm" onclick="resetDemo()">↺ ${t("reset")}</button></div>
+    <div class="grid kpis">
+      ${kpi(t("k_p"),s.partners,`${t("of")} 50 · ${t("k_pd")}`,s.partners/50*100,true)}
+      ${kpi(t("k_f"),s.families,`${t("of")} 1,000 · ${t("k_fd")}`,s.families/10)}
+      ${kpi(t("k_m"),s.met,t("k_md"))}
+      ${kpi(t("k_o"),s.open,t("k_od"))}
+    </div>
+    <div class="grid charts">
+      <div class="card chart" id="c1"><div class="between"><div><h3>${t("ch1")}</h3><div class="sub">${t("ch1s")}</div></div><button class="linkbtn" onclick="tableView=!tableView;dash()">${tableView?t("chv"):t("tbl")}</button></div><div class="cb"></div><div class="tip"></div></div>
+      <div class="card chart" id="c2"><div><h3>${t("ch2")}</h3><div class="sub">${t("ch2s")}</div></div><div class="cb"></div><div class="tip"></div></div>
+    </div>
+    <div class="grid queues">
+      <div class="card"><h3 style="margin-bottom:12px">${t("q_ver")} <span class="tag gold">${sub.length}</span></h3><div class="list" style="max-height:440px;overflow:auto">${sub.slice(0,30).map(f=>qi(f,`<button class="btn g sm" onclick="verifyFam('${f.id}')">✓ ${t("verify")}</button>`)).join("")||`<div class="empty">✓</div>`}</div></div>
+      <div class="card"><div class="between" style="margin-bottom:12px"><h3>${t("q_mat")} <span class="tag">${ver.length}</span></h3><button class="btn p sm" ${ver.length?"":"disabled"} onclick="autoMatch()">⚡ ${t("automatch")}</button></div><div class="list" style="max-height:440px;overflow:auto">${ver.slice(0,30).map(f=>qi(f,"")).join("")||`<div class="empty">✓</div>`}</div></div>
+    </div></div></div>`;
+  countUp();setTimeout(()=>document.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w),80);drawCharts();
+}
+function verifyFam(id){const f=DB.families.find(x=>x.id===id);f.status="verified";save();toast("✓ "+f.code+" · "+t("st_verified"));dash()}
+function autoMatch(){let n=0;DB.families.filter(f=>f.status==="verified").forEach(f=>{const p=nearest(f,DB.partners);if(p){f.partner=p.id;f.status="matched";n++}});save();dash();toast(`⚡ ${n} ${t("matched_n")}`)}
+const C1="#00876B",C2="#C2861A";
+function drawCharts(){
+  const {pm,fm}=monthly();const pp=pm.map(v=>v/50*100),fp=fm.map(v=>v/1000*100);
+  const c1=$("#c1 .cb"),tip1=$("#c1 .tip");
+  if(tableView){c1.innerHTML=`<table class="tview"><tr><th>${t("m")}</th><th>${t("k_p")}</th><th>%</th><th>${t("k_f")}</th><th>%</th></tr>${pm.map((v,i)=>`<tr><td>${i+1}</td><td>${v}</td><td>${pp[i].toFixed(0)}%</td><td>${fm[i]}</td><td>${fp[i].toFixed(0)}%</td></tr>`).join("")}</table>`}
+  else{
+    const W=600,H=250,ml=36,mr=92,mt=14,mb=28,iw=W-ml-mr,ih=H-mt-mb,x=i=>ml+i/11*iw,y=v=>mt+ih-v/100*ih;
+    const path=a=>a.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+    let g="";[0,25,50,75,100].forEach(v=>{g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="${v===100?"#C9BFA8":"#EEE9DD"}" ${v===100?'stroke-dasharray="4 4"':""}/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`});
+    g+=`<text x="${W-mr+6}" y="${y(100)+4}" class="lab" style="fill:var(--muted)">${t("goal")}</text>`;
+    for(let i=0;i<12;i++)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${i+1}</text>`;
+    const L=pp.length-1,fUp=fp[L]>=pp[L];
+    c1.innerHTML=`<div class="lg" style="margin-bottom:6px"><span><i style="background:${C1}"></i>${t("k_f")}</span><span><i style="background:${C2}"></i>${t("k_p")}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" direction="ltr">${g}
+      <path d="${path(fp)}" fill="none" stroke="${C1}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${path(pp)}" fill="none" stroke="${C2}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${x(L)}" cy="${y(fp[L])}" r="4.5" fill="${C1}" stroke="#fff" stroke-width="2"/><circle cx="${x(L)}" cy="${y(pp[L])}" r="4.5" fill="${C2}" stroke="#fff" stroke-width="2"/>
+      <text x="${x(L)+9}" y="${y(fp[L])+(fUp?-6:14)}" class="lab">${fp[L].toFixed(0)}%</text>
+      <text x="${x(L)+9}" y="${y(pp[L])+(fUp?14:-6)}" class="lab">${pp[L].toFixed(0)}%</text>
+      <line id="xh" x1="0" x2="0" y1="${mt}" y2="${mt+ih}" stroke="#14231F" stroke-opacity=".25" style="display:none"/>
+      <g id="hd" style="display:none"><circle id="hd1" r="5" fill="${C1}" stroke="#fff" stroke-width="2"/><circle id="hd2" r="5" fill="${C2}" stroke="#fff" stroke-width="2"/></g>
+      <rect x="${ml}" y="${mt}" width="${iw}" height="${ih}" fill="transparent" id="hov"/></svg>`;
+    const svg=c1.querySelector("svg"),hov=svg.querySelector("#hov");
+    const move=e=>{const pt=e.touches?e.touches[0]:e,r=svg.getBoundingClientRect(),sx=(pt.clientX-r.left)/r.width*W;let i=Math.round((sx-ml)/iw*11);i=Math.max(0,Math.min(L,i));
+      const xh=svg.querySelector("#xh");xh.style.display="";xh.setAttribute("x1",x(i));xh.setAttribute("x2",x(i));svg.querySelector("#hd").style.display="";
+      svg.querySelector("#hd1").setAttribute("cx",x(i));svg.querySelector("#hd1").setAttribute("cy",y(fp[i]));svg.querySelector("#hd2").setAttribute("cx",x(i));svg.querySelector("#hd2").setAttribute("cy",y(pp[i]));
+      tip1.innerHTML=`<b>${t("m")} ${i+1}</b><span class="sw" style="background:${C1}"></span>${t("k_f")}: ${fm[i]} (${fp[i].toFixed(0)}%)<br><span class="sw" style="background:${C2}"></span>${t("k_p")}: ${pm[i]} (${pp[i].toFixed(0)}%)`;
+      const cr=$("#c1").getBoundingClientRect();tip1.style.opacity=1;let lx=r.left-cr.left+x(i)/W*r.width+14;if(lx>cr.width-200)lx-=220;tip1.style.left=lx+"px";tip1.style.top=(r.top-cr.top+24)+"px"};
+    const out=()=>{tip1.style.opacity=0;svg.querySelector("#xh").style.display="none";svg.querySelector("#hd").style.display="none"};
+    hov.addEventListener("mousemove",move);hov.addEventListener("touchstart",move,{passive:true});hov.addEventListener("touchmove",move,{passive:true});hov.addEventListener("mouseleave",out);
+  }
+  const open=DB.families.filter(f=>f.status!=="delivered");const cnt=CATS.map(([c])=>[c,open.filter(f=>f.needs.includes(c)).length]).sort((a,b)=>b[1]-a[1]);
+  const c2=$("#c2 .cb"),tip2=$("#c2 .tip");
+  if(tableView){c2.innerHTML=`<table class="tview">${cnt.map(([c,v])=>`<tr><td>${ICON[c]} ${t("c_"+c)}</td><td style="text-align:end">${v}</td></tr>`).join("")}</table>`;return}
+  const max=Math.max(...cnt.map(c=>c[1]),1),W=420,bh=22,gap=12,lw=110,H=cnt.length*(bh+gap);
+  c2.innerHTML=`<svg viewBox="0 0 ${W} ${H}" direction="ltr">${cnt.map(([c,v],i)=>{const w=Math.max(4,(W-lw-44)*v/max),yy=i*(bh+gap);
+    return`<g class="bg" data-i="${i}"><rect x="0" y="${yy-4}" width="${W}" height="${bh+8}" fill="transparent"/><text x="${lw-10}" y="${yy+bh/2+4}" text-anchor="end" class="lab" style="font-weight:600">${t("c_"+c)}</text>
+      <rect x="${lw}" y="${yy}" width="${w}" height="${bh}" rx="4" fill="${C1}"/><text x="${lw+w+6}" y="${yy+bh/2+4}" class="lab">${v}</text></g>`}).join("")}</svg>`;
+  c2.querySelectorAll(".bg").forEach(gr=>{const bar=gr.querySelectorAll("rect")[1];const sh=()=>{const i=+gr.dataset.i,[c,v]=cnt[i];tip2.innerHTML=`<b>${ICON[c]} ${t("c_"+c)}</b>${v} ${t("families")} · ${Math.round(v/Math.max(1,open.length)*100)}%`;const cr=$("#c2").getBoundingClientRect(),br=bar.getBoundingClientRect();tip2.style.left=Math.max(10,Math.min(cr.width-190,br.right-cr.left-60))+"px";tip2.style.top=(br.top-cr.top-44)+"px";tip2.style.opacity=1;bar.setAttribute("fill","#006B55")};
+    gr.addEventListener("mouseenter",sh);gr.addEventListener("touchstart",sh,{passive:true});gr.addEventListener("mouseleave",()=>{tip2.style.opacity=0;bar.setAttribute("fill",C1)})});
+}
+render();
+
+</script>
+</body>
+</html>
